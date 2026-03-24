@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>My Orders</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    background: url('https://images.unsplash.com/photo-1504674900247-0877df9cc836') center/cover no-repeat fixed;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+.overlay {
+    background: rgba(0,0,0,0.75);
+    min-height: 100vh;
+    padding: 30px;
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 32px;
+    color: #f39c12;
+}
+
+.search-box {
+    max-width: 500px;
+    margin: 0 auto 30px;
+    display: flex;
+    gap: 10px;
+}
+
+#phone {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+button {
+    padding: 12px 30px;
+    background: #f39c12;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #e67e22;
+    transform: scale(1.05);
+}
+
+#orders {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.order {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: 0.3s;
+}
+
+.order:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+}
+
+.status {
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.pending {
+    color: #f39c12;
+}
+
+.delivered {
+    color: #2ecc71;
+}
+
+p {
+    margin: 8px 0;
+    font-size: 15px;
+}
+
+b {
+    color: #f39c12;
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+    <h2>📦 My Orders</h2>
+
+    <div class="search-box">
+        <input type="text" id="phone" placeholder="Enter your phone number">
+        <button onclick="loadOrders()">Track Orders</button>
+    </div>
+
+    <div id="orders"></div>
+</div>
+
+<script>
+
+async function loadOrders(){
+
+    let phone = document.getElementById("phone").value;
+
+    if(!phone || phone.trim() === ""){
+        alert("Please enter a phone number");
+        return;
+    }
+
+    let div = document.getElementById("orders");
+    div.innerHTML = "<p style='text-align:center; color: #ffaa00;'>Loading...</p>";
+
+    try {
+        const res = await fetch(`http://localhost:5000/api/orders/customer/${phone}`);
+        
+        if(!res.ok){
+            div.innerHTML = `<p style='color: red; text-align:center;'>Error: ${res.status} - Server not responding. Make sure backend server is running on port 5000</p>`;
+            return;
+        }
+
+        const orders = await res.json();
+        div.innerHTML="";
+
+        if(!Array.isArray(orders) || orders.length === 0){
+            div.innerHTML="<p style='text-align:center;'>No orders found for this phone number</p>";
+            return;
+        }
+
+        orders.forEach(o=>{
+
+            let items=o.items.map(i=>`${i.name} x${i.qty}`).join(", ");
+
+            div.innerHTML+=`
+            <div class="order">
+            <p><b>Order ID:</b> ${o._id}</p>
+            <p><b>Items:</b> ${items}</p>
+            <p><b>Total:</b> ₹${o.total}</p>
+            <p class="status ${o.status.toLowerCase()}">
+            Status: ${o.status}
+            </p>
+            </div>
+            `;
+        })
+
+    } catch(err){
+        div.innerHTML = `<p style='color: red; text-align:center;'>Error: ${err.message} - Make sure the backend server is running on port 5000</p>`;
+        console.error("Fetch error:", err);
+    }
+
+}
+
+</script>
+
+</body>
+</html>

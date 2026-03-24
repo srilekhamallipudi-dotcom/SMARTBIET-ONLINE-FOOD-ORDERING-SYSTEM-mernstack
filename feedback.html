@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Feedback - SmartBite</title>
+
+<style>
+/* CSS DESIGN */
+body {
+    margin: 0;
+    height: 100vh;
+    background-image: url('images/menu-bg.jpg'); /* Background sync chesa */
+    background-size: cover;
+    background-position: center;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+.overlay {
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.card {
+    padding: 30px;
+    border-radius: 15px;
+    width: 380px;
+    text-align: center;
+    backdrop-filter: blur(15px);
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+h2 { margin-bottom: 10px; color: #f39c12; }
+
+/* inputs */
+input, textarea {
+    width: 100%;
+    padding: 12px;
+    margin-top: 15px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    outline: none;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+input::placeholder, textarea::placeholder {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* stars */
+.stars {
+    margin: 20px 0;
+    font-size: 35px;
+    cursor: pointer;
+}
+
+.star {
+    color: #444;
+    transition: 0.3s;
+}
+
+.star.active {
+    color: #f1c40f;
+    text-shadow: 0 0 10px rgba(241, 196, 15, 0.5);
+}
+
+/* button */
+button {
+    margin-top: 20px;
+    padding: 12px 30px;
+    border: none;
+    border-radius: 8px;
+    background: #28a745;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    font-size: 16px;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #218838;
+    transform: translateY(-2px);
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+    <div class="card">
+        <h2>⭐ Give Feedback</h2>
+        <p style="font-size: 14px; color: #ccc;">How was your experience with SmartBite?</p>
+
+        <input id="fbName" placeholder="Your Name">
+
+        <div class="stars">
+            <span class="star" onclick="rate(1)">★</span>
+            <span class="star" onclick="rate(2)">★</span>
+            <span class="star" onclick="rate(3)">★</span>
+            <span class="star" onclick="rate(4)">★</span>
+            <span class="star" onclick="rate(5)">★</span>
+        </div>
+
+        <textarea id="fbMsg" rows="4" placeholder="Share your suggestions..."></textarea>
+
+        <button onclick="submitFeedback()">Submit Feedback</button>
+    </div>
+</div>
+
+<script>
+let rating = 0;
+
+// Page load avvagane customer name auto-fill chesthunnam
+window.onload = function() {
+    let savedName = localStorage.getItem("custName");
+    if(savedName) {
+        document.getElementById("fbName").value = savedName;
+    }
+}
+
+function rate(num) {
+    rating = num;
+    let stars = document.querySelectorAll(".star");
+    stars.forEach((star, index) => {
+        if(index < num) {
+            star.classList.add("active");
+        } else {
+            star.classList.remove("active");
+        }
+    });
+}
+
+function submitFeedback() {
+    let name = document.getElementById("fbName").value.trim();
+    let msg = document.getElementById("fbMsg").value.trim();
+
+    if(name === "" || rating === 0) {
+        alert("Please enter your name and select a star rating! ⭐");
+        return;
+    }
+
+    // FEEDBACK DATA STORAGE
+    let allFeedback = JSON.parse(localStorage.getItem("feedbacks")) || [];
+    allFeedback.push({
+        name: name,
+        rating: rating,
+        message: msg,
+        date: new Date().toLocaleString()
+    });
+
+    localStorage.setItem("feedbacks", JSON.stringify(allFeedback));
+
+    alert("❤️ Thank you! Your feedback helps us grow.");
+
+    // FINAL CLEANUP: Menu ki velletappudu cart clear chesthunnam
+    localStorage.removeItem("cart");
+    localStorage.removeItem("orderSchedule");
+    localStorage.removeItem("orderType");
+    
+    window.location.href = "menu.html";
+}
+</script>
+
+</body>
+</html>

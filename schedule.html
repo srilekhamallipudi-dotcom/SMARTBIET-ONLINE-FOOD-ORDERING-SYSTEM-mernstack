@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Schedule Order</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial, sans-serif;
+}
+
+/* BODY */
+body{
+height:100vh;
+background-image:url('https://images.unsplash.com/photo-1504674900247-0877df9cc836');
+background-size:cover;
+background-position:center;
+}
+
+/* dark overlay */
+.overlay{
+height:100vh;
+background:rgba(0,0,0,0.6);
+display:flex;
+justify-content:center;
+align-items:center;
+position: relative;
+}
+
+/* Logout button style */
+.logout-container {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+}
+
+.logout-btn {
+    padding: 10px 20px;
+    background: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+/* glass card */
+.card{
+padding:30px;
+border-radius:12px;
+width:320px;
+text-align:center;
+backdrop-filter:blur(10px);
+background:rgba(255,255,255,0.1);
+color:white;
+border: 1px solid rgba(255,255,255,0.2);
+}
+
+/* inputs */
+input, select{
+width:100%;
+padding:10px;
+margin-top:12px;
+border-radius:6px;
+border:none;
+outline:none;
+background:white;
+color:black;
+}
+
+/* button */
+button.continue-btn{
+width: 100%;
+margin-top:15px;
+padding:10px;
+border:none;
+border-radius:6px;
+background:#28a745;
+color:white;
+cursor:pointer;
+font-size:15px;
+font-weight: bold;
+}
+
+button.continue-btn:hover{
+background:#1e7e34;
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+
+  <div class="logout-container">
+    <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+  </div>
+
+  <div class="card">
+    <h2>📅 Schedule Order</h2>
+
+    <input type="text" id="name" placeholder="Your Name">
+    <input type="date" id="date">
+    <input type="time" id="time">
+
+    <select id="payment">
+      <option value="">Select Payment</option>
+      <option>Cash on Delivery</option>
+      <option>UPI</option>
+      <option>Card</option>
+    </select>
+
+    <button class="continue-btn" onclick="placeOrder()">Continue to Address</button>
+  </div>
+
+</div>
+
+<script src="js/script.js"></script>
+
+<script>
+// Security Check
+if (localStorage.getItem("loggedIn") !== "true") {
+    alert("Please login first!");
+    window.location.href = "login.html";
+}
+
+function placeOrder(){
+    let name = document.getElementById("name").value;
+    let date = document.getElementById("date").value;
+    let time = document.getElementById("time").value;
+    let payment = document.getElementById("payment").value;
+
+    if(name==="" || date==="" || time==="" || payment===""){
+        alert("Please fill all details");
+        return;
+    }
+
+    // 1. Schedule details save chesthunnam
+    localStorage.setItem("orderSchedule", JSON.stringify({
+        name: name,
+        date: date,
+        time: time,
+        payment: payment
+    }));
+
+    // 2. Order type ni 'schedule' ga set chesthunnam summary page display kosam
+    localStorage.setItem("orderType", "schedule");
+
+    // 3. FIX: Direct ga "address.html" ki redirect chesthunnam (Not Payment)
+    window.location.href = "address.html"; 
+}
+
+function logout(){
+    localStorage.setItem("loggedIn", "false");
+    window.location.href = "login.html";
+}
+</script>
+
+</body>
+</html>

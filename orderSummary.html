@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Summary - SmartBite</title>
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+body { min-height:100vh; background: url("images/menu-bg.jpg") center/cover no-repeat fixed; display: flex; justify-content: center; align-items: center; padding: 20px; }
+.overlay { background: rgba(0,0,0,0.75); width: 100%; min-height: 100vh; display: flex; justify-content: center; align-items: center; position: fixed; top: 0; left: 0; }
+.card { padding: 30px; border-radius: 20px; width: 100%; max-width: 500px; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.2); color: white; text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.6); z-index: 10; overflow-y: auto; max-height: 90vh; }
+h2 { color: #2ecc71; margin-bottom: 5px; }
+
+.tracking-box { margin: 20px 0; padding: 15px; background: rgba(0, 0, 0, 0.3); border-radius: 12px; }
+
+.stepper { display: flex; justify-content: space-between; position: relative; margin-bottom: 10px; }
+
+.step { width: 30px; height: 30px; background: #444; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; z-index: 2; transition: 0.5s; }
+
+.step.active { background: #2ecc71; box-shadow: 0 0 10px #2ecc71; }
+
+.progress-line { position: absolute; top: 15px; left: 0; height: 4px; background: #444; width: 100%; z-index: 1; }
+
+.progress-fill { height: 100%; background: #2ecc71; width: 10%; transition: 1s; }
+
+.step-labels { display: flex; justify-content: space-between; font-size: 10px; color: #ccc; }
+
+.info-box { text-align: left; margin: 15px 0; padding: 15px; background: rgba(255, 255, 255, 0.05); border-radius: 12px; font-size: 14px; border: 1px solid rgba(255, 255, 255, 0.1); }
+
+.item-list { margin: 15px 0; text-align: left; }
+
+.item-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+
+.total-price { font-size: 26px; color: #2ecc71; margin: 15px 0; font-weight: bold; }
+
+.btn-group { display: flex; flex-direction: column; gap: 12px; }
+
+.btn { padding: 12px; border-radius: 10px; font-weight: bold; cursor: pointer; text-decoration: none; border: none; transition: 0.3s; text-align: center; }
+
+.home-btn { background: #3498db; color: white; }
+
+.feedback-btn { background: #f39c12; color: white; }
+
+.btn:hover { transform: scale(1.03); opacity: 0.9; }
+
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+<div class="card">
+
+<h2>🎊 Order Confirmed!</h2>
+
+<div class="tracking-box">
+
+<p style="text-align:left; font-size:12px; margin-bottom:10px; color:#2ecc71;">
+<strong>Live Status:</strong> 
+<span id="trackStatus">Order Placed...</span>
+</p>
+
+<div class="stepper">
+<div class="progress-line"><div class="progress-fill" id="pFill"></div></div>
+
+<div class="step active">✔</div>
+<div class="step" id="step2">🍳</div>
+<div class="step" id="step3">🛵</div>
+<div class="step" id="step4">🏠</div>
+
+</div>
+
+<div class="step-labels">
+<span>Placed</span>
+<span>Preparing</span>
+<span>On Way</span>
+<span>Arrived</span>
+</div>
+
+</div>
+
+<div class="info-box">
+
+<p><strong>Customer:</strong> <span id="sName"></span></p>
+<p><strong>Phone:</strong> <span id="sPhone"></span></p>
+<p><strong>Address:</strong> <span id="sAddr"></span></p>
+
+</div>
+
+<h4 style="text-align:left; font-size: 14px;">Order Items:</h4>
+
+<div id="itemList" class="item-list"></div>
+
+<p class="total-price">
+Total Paid: ₹<span id="sTotal">0</span>
+</p>
+
+<div class="btn-group">
+
+<button class="btn feedback-btn" onclick="giveFeedback()">
+⭐ Rate Your Experience
+</button>
+
+<a href="restaurants.html" class="btn home-btn" onclick="clearData()">
+Order More Food
+</a>
+
+</div>
+
+</div>
+</div>
+
+<script>
+
+window.onload = function() {
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+document.getElementById("sName").innerText = localStorage.getItem("custName") || "Customer";
+document.getElementById("sPhone").innerText = localStorage.getItem("custPhone") || "N/A";
+document.getElementById("sAddr").innerText = localStorage.getItem("custAddress") || "N/A";
+
+let total = 0;
+
+let listContainer = document.getElementById("itemList");
+
+cart.forEach(item => {
+
+let div = document.createElement("div");
+
+div.className = "item-row";
+
+div.innerHTML = `<span>${item.name} (x${item.qty})</span>
+<span>₹${item.price * item.qty}</span>`;
+
+listContainer.appendChild(div);
+
+total += (item.price * item.qty);
+
+});
+
+document.getElementById("sTotal").innerText = total;
+
+
+
+/* ===== NEW PART: SEND ORDER TO SERVER ===== */
+
+if(cart.length > 0 && !localStorage.getItem("orderProcessed")){
+
+let orderData = {
+
+customer:{
+name: localStorage.getItem("custName"),
+phone: localStorage.getItem("custPhone"),
+address: localStorage.getItem("custAddress")
+},
+
+items: cart,
+
+total: total,
+
+restaurant: localStorage.getItem("selectedRestaurant") || "Unknown Restaurant",
+
+payment: "COD",
+
+schedule:{date:"Today",time:"Now"}
+
+};
+
+fetch("http://localhost:5000/api/orders",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify(orderData)
+
+})
+
+.then(res=>res.json())
+
+.then(data=>{
+console.log("Order saved to database",data);
+})
+
+.catch(err=>{
+console.log("Server error",err);
+});
+
+}
+
+/* ===== OLD CODE (UNCHANGED) ===== */
+
+if (cart.length > 0 && !localStorage.getItem("orderProcessed")) {
+
+let orderHistory = JSON.parse(localStorage.getItem("orderHistory")) || [];
+
+orderHistory.push({
+
+customerName: localStorage.getItem("custName"),
+
+customerPhone: localStorage.getItem("custPhone"),
+
+customerAddr: localStorage.getItem("custAddress"),
+
+restaurant: localStorage.getItem("selectedRestaurant") || "Unknown Restaurant",
+
+items: cart,
+
+total: total,
+
+dateOrdered: new Date().toLocaleString(),
+
+status: "Pending"
+
+});
+
+localStorage.setItem("orderHistory", JSON.stringify(orderHistory));
+
+localStorage.setItem("orderProcessed", "true");
+
+console.log("Order synced to Admin Panel!");
+
+}
+
+startTracking();
+
+};
+
+
+
+function startTracking(){}
+
+
+
+function giveFeedback(){
+
+window.location.href="feedback.html";
+
+}
+
+
+
+function clearData(){
+
+localStorage.removeItem("cart");
+
+localStorage.removeItem("orderProcessed");
+
+localStorage.removeItem("orderSchedule");
+
+localStorage.removeItem("orderType");
+
+}
+
+</script>
+
+</body>
+</html>

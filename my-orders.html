@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Orders - SmartBite</title>
+    <style>
+        body { background: #1a1a1a; color: white; font-family: Arial; padding: 20px; }
+        .container { max-width: 600px; margin: auto; }
+        .order-card { background: #333; padding: 15px; border-radius: 10px; margin-bottom: 15px; }
+        .status { color: #2ecc71; font-weight: bold; }
+        .back-btn { color: #3498db; text-decoration: none; display: block; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <a href="restaurants.html" class="back-btn">← Back to Restaurants</a>
+    <h1>📜 My Order History</h1>
+    <div id="myOrdersList"></div>
+</div>
+
+<script>
+    const currentUser = localStorage.getItem("username");
+    const allOrders = JSON.parse(localStorage.getItem("orderHistory")) || [];
+    const container = document.getElementById("myOrdersList");
+
+    // Filter orders by username
+    const myOrders = allOrders.filter(order => order.customerName === currentUser);
+
+    if (myOrders.length === 0) {
+        container.innerHTML = "<p>No orders found yet. Order something delicious!</p>";
+    } else {
+        myOrders.reverse().forEach(order => {
+            let div = document.createElement("div");
+            div.className = "order-card";
+            div.innerHTML = `
+                <h3>Order Date: ${order.dateOrdered}</h3>
+                <p>Status: <span class="status">${order.status}</span></p>
+                <p>Total: ₹${order.total}</p>
+                <ul>
+                    ${order.items.map(i => `<li>${i.name} (x${i.qty})</li>`).join("")}
+                </ul>
+            `;
+            container.appendChild(div);
+        });
+    }
+</script>
+</body>
+</html>

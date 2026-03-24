@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+  <title>Your Cart - SmartBite</title>
+
+
+
+  <style>
+
+    *{
+
+      margin:0;
+
+      padding:0;
+
+      box-sizing:border-box;
+
+      font-family:Arial, sans-serif;
+
+    }
+
+
+
+    /* BACKGROUND IMAGE */
+
+    body{
+
+      height:100vh;
+
+      background:url("images/menu-bg.jpg") center/cover no-repeat fixed;
+
+    }
+
+
+
+    /* DARK OVERLAY */
+
+    .overlay{
+
+      background:rgba(0,0,0,0.6);
+
+      min-height:100vh;
+
+      text-align:center;
+
+      padding-top:40px;
+
+      color:white;
+
+    }
+
+
+
+    /* GLASS CONTAINER */
+
+    .cart-box{
+
+      max-width:420px;
+
+      margin:25px auto;
+
+      padding:25px;
+
+      border-radius:14px;
+
+      backdrop-filter:blur(12px);
+
+      background:rgba(255,255,255,0.12);
+
+      box-shadow:0 8px 30px rgba(0,0,0,0.5);
+
+      border: 1px solid rgba(255,255,255,0.2);
+
+    }
+
+
+
+    /* LIST */
+
+    ul{
+
+      list-style:none;
+
+    }
+
+
+
+    /* EACH ITEM */
+
+    li{
+
+      padding:12px;
+
+      margin-bottom:12px;
+
+      border-radius:10px;
+
+      background:rgba(255,255,255,0.15);
+
+      backdrop-filter:blur(8px);
+
+      display:flex;
+
+      justify-content:space-between;
+
+      align-items:center;
+
+      color:white;
+
+      border: 1px solid rgba(255,255,255,0.1);
+
+    }
+
+
+
+    /* REMOVE BUTTON */
+
+    .remove-btn{
+
+      background:transparent;
+
+      border:none;
+
+      color:#ff4d4d;
+
+      font-size:18px;
+
+      cursor:pointer;
+
+      padding:4px 8px;
+
+    }
+
+
+
+    .remove-btn:hover{
+
+      color:#ff0000;
+
+      transform:scale(1.2);
+
+      background:rgba(255,0,0,0.15);
+
+      border-radius:50%;
+
+    }
+
+
+
+    /* TOTAL */
+
+    #total{
+
+      font-size:22px;
+
+      margin-top:15px;
+
+      font-weight: bold;
+
+    }
+
+
+
+    /* BUTTONS */
+
+    button.action{
+
+      padding:12px 20px;
+
+      margin:10px;
+
+      border:none;
+
+      border-radius:6px;
+
+      cursor:pointer;
+
+      font-size:15px;
+
+      font-weight: bold;
+
+      transition: 0.3s;
+
+    }
+
+
+
+    .order-now{
+
+      background:#28a745;
+
+      color:white;
+
+    }
+
+
+
+    .schedule{
+
+      background:#f39c12;
+
+      color:white;
+
+    }
+
+
+
+    button:hover{
+
+      opacity:0.9;
+
+      transform: translateY(-2px);
+
+    }
+
+
+
+  </style>
+
+</head>
+
+
+
+<body>
+
+
+
+<div class="overlay">
+
+
+
+  <h2>🛒 Your Cart</h2>
+
+
+
+  <div class="cart-box">
+
+    <ul id="cartItems"></ul>
+
+    <p id="total"></p>
+
+   
+
+    <div style="margin-top: 20px;">
+
+      <button class="action order-now" onclick="orderNow()">Order Now</button>
+
+      <button class="action schedule" onclick="goToSchedule()">Schedule Order</button>
+
+    </div>
+
+  </div>
+
+
+
+</div>
+
+
+
+<script>
+
+// LocalStorage nundi items load chesthunnam
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+
+
+function showCart(){
+
+  let ul = document.getElementById("cartItems");
+
+  ul.innerHTML = "";
+
+  let total = 0;
+
+
+
+  if(cart.length === 0){
+
+    ul.innerHTML = "<li style='justify-content:center;'>Cart is empty bro!</li>";
+
+    document.getElementById("total").innerText = "Total: ₹0";
+
+    return;
+
+  }
+
+
+
+  cart.forEach((item, index) => {
+
+    let li = document.createElement("li");
+
+    li.innerHTML = `
+
+      <span>${item.name} - ₹${item.price} x ${item.qty}</span>
+
+      <button class="remove-btn" onclick="removeItem(${index})">❌</button>
+
+    `;
+
+    ul.appendChild(li);
+
+    total += item.price * item.qty;
+
+  });
+
+
+
+  document.getElementById("total").innerText = "Total: ₹" + total;
+
+}
+
+
+
+function removeItem(index){
+
+  cart.splice(index,1);
+
+  localStorage.setItem("cart", JSON.stringify(cart));
+
+  showCart();
+
+}
+
+
+
+// FIX: Instant Order process
+
+function orderNow(){
+
+  if(cart.length === 0){
+
+    alert("Cart is empty bro!");
+
+    return;
+
+  }
+
+  localStorage.setItem("orderType","instant");
+
+  // FLOW: Cart -> Address -> Payment
+
+  window.location.href="address.html";
+
+}
+
+
+
+// FIX: Scheduled Order process
+
+function goToSchedule(){
+
+  if(cart.length === 0){
+
+    alert("Cart is empty bro!");
+
+    return;
+
+  }
+
+  localStorage.setItem("orderType","schedule");
+
+  // FLOW: Cart -> Schedule -> Address -> Payment
+
+  window.location.href="schedule.html";
+
+}
+
+
+
+showCart();
+
+</script>
+
+
+
+</body>
+
+</html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>SmartBite Menu</title>
+<style>
+body { margin:0; font-family:Arial; }
+body.menu{ background:url("images/menu-bg.jpg") center/cover; min-height:100vh; }
+.overlay{ background:rgba(0,0,0,0.6); min-height:100vh; padding-bottom:40px; }
+.logout-container { text-align: right; padding: 20px; }
+.logout-btn { padding: 10px 20px; background: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+
+.track-btn{
+padding:10px 20px;
+background:#2196f3;
+color:white;
+border:none;
+border-radius:6px;
+cursor:pointer;
+margin-right:10px;
+}
+
+h1{ text-align:center; color:white; padding:20px; font-size:50px; }
+.category-bar{ text-align:center; margin-bottom:20px; }
+.category-bar button{ padding:10px 20px; margin:5px; border:none; border-radius:20px; background:white; font-weight:bold; cursor:pointer; }
+.category-bar button:hover{ background:#4caf50; color:white; }
+.search-bar{ text-align:center; margin-bottom:20px; }
+.menu-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; padding:20px; }
+.menu-item{ background:white; padding:15px; border-radius:12px; text-align:center; box-shadow:0 4px 10px rgba(0,0,0,0.4); }
+.menu-item img{ width:100%; height:150px; object-fit:cover; border-radius:10px; }
+.menu-item button{ padding:8px 15px; background:#ff5722; color:white; border:none; border-radius:5px; cursor:pointer; }
+input.qty{ width:50px; text-align:center; margin:5px; }
+.cart-btn{ text-align:center; margin-top:20px; }
+.cart-btn button{ padding:12px 25px; background:#4caf50; color:white; border:none; border-radius:6px; font-size:16px; cursor:pointer; }
+</style>
+</head>
+
+<body class="menu">
+<div class="overlay">
+
+<div class="logout-container">
+
+<button class="track-btn" onclick="goToOrders()">📦 Track My Orders</button>
+
+<button class="logout-btn" onclick="logout()">🚪 Logout</button>
+
+</div>
+
+<h1>🍽 SmartBite Menu</h1>
+<div id="restaurantIndicator" style="text-align:center; color:#f39c12; margin-bottom:20px; font-size:18px;"></div>
+
+<div class="category-bar">
+<button type="button" onclick="filterItems('all')">All</button>
+<button type="button" onclick="filterItems('veg')">🌱 Veg</button>
+<button type="button" onclick="filterItems('nonveg')">🍗 Non-Veg</button>
+<button type="button" onclick="filterItems('shakes')">🥤 Shakes-cool-items</button>
+</div>
+
+<div class="search-bar">
+<input type="text" id="searchInput" placeholder="Search items..." onkeyup="searchItems()" style="padding:10px;width:50%;border-radius:10px;border:none;">
+</div>
+
+<div class="menu-grid">
+    <div class="menu-item veg"><img src="images/pizza.jpg"><h3>Veg Pizza</h3><p>₹199</p><input type="number" id="qty_VegPizza" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Veg Pizza',199,'qty_VegPizza')">Add</button></div>
+    <div class="menu-item veg"><img src="images/vegnoodles.jpg"><h3>Veg noodles</h3><p>₹100</p><input type="number" id="qty_Vegnoodles" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Veg noodles',100,'qty_Vegnoodles')">Add</button></div>
+    <div class="menu-item veg"><img src="images/palach-paneer.jpg"><h3>palach-panner</h3><p>₹100</p><input type="number" id="qty_PalachPaneer" class="qty" value="1" min="1"><button type="button" onclick="addToCart('palach-panner',100,'qty_PalachPaneer')">Add</button></div>
+    <div class="menu-item veg"><img src="images/vegbiryani.jpg"><h3>Veg Biryani</h3><p>₹249</p><input type="number" id="qty_VegBiryani" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Veg Biryani',249,'qty_VegBiryani')">Add</button></div>
+    <div class="menu-item veg"><img src="images/paneer-tikka.jpg"><h3>Paneer Tikka</h3><p>₹149</p><input type="number" id="qty_PaneerTikka" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Paneer Tikka',149,'qty_PaneerTikka')">Add</button></div>
+    <div class="menu-item veg"><img src="images/veg-samosa.jpg"><h3>Veg Samosa</h3><p>₹69</p><input type="number" id="qty_VegSamosa" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Veg Samosa',69,'qty_VegSamosa')">Add</button></div>
+    <div class="menu-item veg"><img src="images/veg-Burger.jpg"><h3>Veg Burger</h3><p>₹80</p><input type="number" id="qty_VegBurger" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Veg Burger',80,'qty_VegBurger')">Add</button></div>
+    <div class="menu-item veg"><img src="images/Veg-Cutlet.jpg"><h3>Veg Cutlet</h3><p>₹70</p><input type="number" id="qty_VegCutlet" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Veg Cutlet',70,'qty_VegCutlet')">Add</button></div>
+    <div class="menu-item veg"><img src="images/Mixed-Vegetable-Curry.jpg"><h3>Mixed-Vegetable-Curry</h3><p>₹50</p><input type="number" id="qty_MixedVegetableCurry" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Mixed-Vegetable-Curry',50,'qty_MixedVegetableCurry')">Add</button></div>
+    <div class="menu-item veg"><img src="images/Sambar.jpg"><h3>Sambar</h3><p>₹40</p><input type="number" id="qty_Sambar" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Sambar',40,'qty_Sambar')">Add</button></div>
+    <div class="menu-item veg"><img src="images/AlooGobi.jpg"><h3>Aloo Gobi</h3><p>₹70</p><input type="number" id="qty_AlooGobi" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Aloo Gobi',70,'qty_AlooGobi')">Add</button></div>
+    <div class="menu-item veg"><img src="images/PaneerButterMasala.jpg"><h3>Paneer-Butter-Masala</h3><p>₹120</p><input type="number" id="qty_PaneerButterMasala" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Paneer-Butter-Masala',120,'qty_PaneerButterMasala')">Add</button></div>
+    <div class="menu-item veg"><img src="images/Vegfried-rice.jpg"><h3>Veg fried-rice</h3><p>₹100</p><input type="number" id="qty_Vegfriedrice" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Veg fried-rice',100,'qty_Vegfriedrice')">Add</button></div>
+    <div class="menu-item veg"><img src="images/fries.jpg"><h3>French Fries</h3><p>₹79</p><input type="number" id="qty_Fries" class="qty" value="1" min="1"><button type="button" onclick="addToCart('French Fries',79,'qty_Fries')">Add</button></div>
+    <div class="menu-item veg"><img src="images/sandwich.jpg"><h3>VegSandwich</h3><p>₹69</p><input type="number" id="qty_VegSandwich" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Vegsandwich',69,'qty_VegSandwich')">Add</button></div>
+
+    <div class="menu-item nonveg"><img src="images/shawarma.jpg"><h3>Chicken Shawarma</h3><p>₹149</p><input type="number" id="qty_Shawarma" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Chicken Shawarma',149,'qty_Shawarma')">Add</button></div>
+    <div class="menu-item nonveg"><img src="images/roll.jpg"><h3>Chicken Roll</h3><p>₹129</p><input type="number" id="qty_Roll" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Chicken Roll',129,'qty_Roll')">Add</button></div>
+    <div class="menu-item nonveg"><img src="images/Chicken-lolipop.jpg"><h3>Chicken-lolipop</h3><p>₹129</p><input type="number" id="qty_Chickenlolipop" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Chicken-lolipop',129,'qty_Chickenlolipop')">Add</button></div>
+    <div class="menu-item nonveg"><img src="images/FishFry.jpg"><h3>Fish Fry</h3><p>₹80</p><input type="number" id="qty_FishFry" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Fish Fry',80,'qty_FishFry')">Add</button></div>
+    <div class="menu-item nonveg"><img src="images/chickencurry.jpg"><h3>chicken curry</h3><p>₹100</p><input type="number" id="qty_chickencurry" class="qty" value="1" min="1"><button type="button" onclick="addToCart('chickencurry',100,'qty_chickencurry')">Add</button></div>
+    <div class="menu-item nonveg"><img src="images/KFC.jpg"><h3>KFC</h3><p>₹100</p><input type="number" id="qty_KFC" class="qty" value="1" min="1"><button type="button" onclick="addToCart('KFC',100,'qty_KFC')">Add</button></div>
+    <div class="menu-item nonveg"><img src="images/MuttonCurry.jpg"><h3>Mutton Curry</h3><p>₹100</p><input type="number" id="qty_MuttonCurry" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Mutton Curry',100,'qty_MuttonCurry')">Add</button></div>
+    <div class="menu-item nonveg"><img src="images/chickenMajestic.jpg"><h3>chicken Majestic</h3><p>₹129</p><input type="number" id="qty_chickenMajestic" class="qty" value="1" min="1"><button type="button" onclick="addToCart('chicken Majestic',129,'qty_chickenMajestic')">Add</button></div>
+    <div class="menu-item nonveg"><img src="images/chickenfry.jpg"><h3>chicken fry</h3><p>₹150</p><input type="number" id="qty_chickenfry" class="qty" value="1" min="1"><button type="button" onclick="addToCart('chicken fry',150,'qty_chickenfry')">Add</button></div>
+    <div class="menu-item nonveg"><img src="images/chicken-fried-rice.jpg"><h3>Chicken Fried Rice</h3><p>₹179</p><input type="number" id="qty_CFRice" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Chicken Fried Rice',179,'qty_CFRice')">Add</button></div>
+    <div class="menu-item nonveg"><img src="images/dumb-biryani.jpg"><h3>Dumb Biryani</h3><p>₹299</p><input type="number" id="qty_DumbBiryani" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Dumb Biryani',299,'qty_DumbBiryani')">Add</button></div>
+    <div class="menu-item nonveg"><img src="images/mogali-biryani.jpg"><h3>Mogali Biryani</h3><p>₹329</p><input type="number" id="qty_MogaliBiryani" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Mogali Biryani',329,'qty_MogaliBiryani')">Add</button></div>
+    <div class="menu-item nonveg"><img src="images/mutton-biryani.jpg"><h3>Mutton Biryani</h3><p>₹349</p><input type="number" id="qty_MuttonBiryani" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Mutton Biryani',349,'qty_MuttonBiryani')">Add</button></div>
+    <div class="menu-item nonveg"><img src="images/chicken-wings.jpg"><h3>Chicken Wings</h3><p>₹179</p><input type="number" id="qty_Wings" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Chicken Wings',179,'qty_Wings')">Add</button></div>
+    <div class="menu-item nonveg"><img src="images/chicken-nuggets.jpg"><h3>Chicken Nuggets</h3><p>₹99</p><input type="number" id="qty_Nuggets" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Chicken Nuggets',99,'qty_Nuggets')">Add</button></div>
+
+    <div class="menu-item shakes"><img src="images/coffee.jpg"><h3>Cold Coffee</h3><p>₹59</p><input type="number" id="qty_ColdCoffee" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Cold Coffee',59,'qty_ColdCoffee')">Add</button></div>
+    <div class="menu-item shakes"><img src="images/badamshake.jpg"><h3>badam shake</h3><p>₹59</p><input type="number" id="qty_badamshake" class="qty" value="1" min="1"><button type="button" onclick="addToCart('badam shake',59,'qty_badamshake')">Add</button></div>
+    <div class="menu-item shakes"><img src="images/mango-shake.jpg"><h3>Mango Shake</h3><p>₹89</p><input type="number" id="qty_MangoShake" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Mango Shake',89,'qty_MangoShake')">Add</button></div>
+    <div class="menu-item shakes"><img src="images/rosemilk.jpg"><h3>rosemilk</h3><p>₹89</p><input type="number" id="qty_rosemilk" class="qty" value="1" min="1"><button type="button" onclick="addToCart('rose milk',89,'qty_rosemilk')">Add</button></div>
+    <div class="menu-item shakes"><img src="images/rainbowicecream.jpg"><h3>rainbow icecream</h3><p>₹40</p><input type="number" id="qty_rainbowicecream" class="qty" value="1" min="1"><button type="button" onclick="addToCart('rainbow icecream',40,'qty_rainbowicecream')">Add</button></div>
+    <div class="menu-item shakes"><img src="images/choclateicecream.jpg"><h3>choclate icecream</h3><p>₹50</p><input type="number" id="qty_choclateicecream" class="qty" value="1" min="1"><button type="button" onclick="addToCart('choclate icecream',50,'qty_choclateicecream')">Add</button></div>
+    <div class="menu-item shakes"><img src="images/strawberry-shake.jpg"><h3>Strawberry Shake</h3><p>₹99</p><input type="number" id="qty_StrawberryShake" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Strawberry Shake',99,'qty_StrawberryShake')">Add</button></div>
+    <div class="menu-item shakes"><img src="images/choco-lava-cake.jpg"><h3>Choco Lava Cake</h3><p>₹129</p><input type="number" id="qty_LavaCake" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Choco Lava Cake',129,'qty_LavaCake')">Add</button></div>
+    <div class="menu-item shakes"><img src="images/chococoolcake.jpg"><h3> chococool Cake</h3><p>₹600</p><input type="number" id="qty_chococoolCake" class="qty" value="1" min="1"><button type="button" onclick="addToCart('chococool Cake',600,'qty_chococoolCake')">Add</button></div>
+    <div class="menu-item shakes"><img src="images/icecreamcake.jpg"><h3> icecream cake</h3><p>₹500</p><input type="number" id="qty_icecreamcake" class="qty" value="1" min="1"><button type="button" onclick="addToCart('icecream cake',500,'qty_icecreamcake')">Add</button></div>
+    <div class="menu-item shakes"><img src="images/gulabjaam.jpg"><h3> gulabjaam</h3><p>₹200</p><input type="number" id="qty_gulabjaam" class="qty" value="1" min="1"><button type="button" onclick="addToCart('gulabjaam',200,'qty_gulabjaam')">Add</button></div>
+    <div class="menu-item shakes"><img src="images/kalakand.jpg"><h3> kalakand</h3><p>₹250</p><input type="number" id="qty_kalakand" class="qty" value="1" min="1"><button type="button" onclick="addToCart('kalakand',250,'qty_kalakand')">Add</button></div>
+    <div class="menu-item shakes"><img src="images/coco-cola.jpg"><h3>coco-cola</h3><p>₹40</p><input type="number" id="qty_cococola" class="qty" value="1" min="1"><button type="button" onclick="addToCart('coco-cola',40,'qty_cococola')">Add</button></div>
+    <div class="menu-item shakes"><img src="images/fruit-mocktail.jpg"><h3>Fruit Mocktail</h3><p>₹79</p><input type="number" id="qty_FruitMocktail" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Fruit Mocktail',79,'qty_FruitMocktail')">Add</button></div>
+    <div class="menu-item shakes"><img src="images/peach-mocktail.jpg"><h3>Peach Mocktail</h3><p>₹89</p><input type="number" id="qty_PeachMocktail" class="qty" value="1" min="1"><button type="button" onclick="addToCart('Peach Mocktail',89,'qty_PeachMocktail')">Add</button></div>
+</div>
+
+<div class="cart-btn">
+    <button type="button" onclick="goToCartPage()">Go to Cart 🛒</button>
+</div>
+
+
+
+
+</div>
+
+<div class="cart-btn">
+<button type="button" onclick="goToCartPage()">Go to Cart 🛒</button>
+</div>
+
+</div>
+
+<script>
+
+// Authentication check
+if (localStorage.getItem("loggedIn") !== "true") {
+window.location.href = "login.html";
+}
+
+// Restaurant menu data
+const restaurantMenus = {
+    'Spice Garden': [
+        'Veg Biryani', 'Paneer Tikka', 'Palach Paneer', 'Paneer Butter Masala',
+        'Chicken Shawarma', 'Chicken Roll', 'Dumb Biryani', 'Mutton Biryani'
+    ],
+    'Pizza Hub': [
+        'Veg Pizza', 'Chicken Wings', 'Chicken Nuggets', 'Veg Burger',
+        'French Fries', 'Cold Coffee', 'Fruit Mocktail'
+    ],
+    'The Baker': [
+        'Choco Lava Cake', 'Ice Cream Cake', 'Chocolate Ice Cream', 'Rainbow Ice Cream',
+        'Mango Shake', 'Strawberry Shake', 'Badam Shake', 'Rose Milk',
+        'Gulab Jam', 'Kalakand'
+    ]
+};
+
+function normalizeItemName(name) {
+    return name.toString().trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+// Filter menu items based on selected restaurant
+function filterByRestaurant() {
+    const selectedRestaurant = localStorage.getItem("selectedRestaurant");
+    const indicator = document.getElementById("restaurantIndicator");
+    const items = document.getElementsByClassName("menu-item");
+
+    if (!selectedRestaurant || !restaurantMenus[selectedRestaurant]) {
+        // Show all items if no restaurant selected
+        indicator.textContent = "Showing all restaurants";
+        for(let i = 0; i < items.length; i++) {
+            items[i].style.display = "block";
+        }
+        return;
+    }
+
+    indicator.textContent = `🍴 ${selectedRestaurant} Menu`;
+    const allowedItems = restaurantMenus[selectedRestaurant];
+
+    for(let i = 0; i < items.length; i++) {
+        const itemName = items[i].getElementsByTagName("h3")[0].innerText;
+        const normalizedItem = normalizeItemName(itemName);
+
+        const isAllowed = allowedItems.some(allowedItem => {
+            const normalizedAllowed = normalizeItemName(allowedItem);
+            return normalizedItem.includes(normalizedAllowed);
+        });
+
+        items[i].style.display = isAllowed ? "block" : "none";
+    }
+}
+
+// Call restaurant filter on page load
+window.onload = function() {
+    filterByRestaurant();
+};
+
+// ADD TO CART
+function addToCart(name, price, qtyId){
+
+let qtyInput = document.getElementById(qtyId);
+let qty = parseInt(qtyInput.value);
+
+if(qty <= 0 || isNaN(qty)){
+alert("Please enter a valid quantity!");
+return;
+}
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let existing = cart.find(item => item.name === name);
+
+if(existing){
+existing.qty += qty;
+}else{
+cart.push({ name:name, price:parseFloat(price), qty:qty });
+}
+
+localStorage.setItem("cart", JSON.stringify(cart));
+
+let btn = event.target;
+btn.innerText = "✅ Added";
+btn.style.background = "#4caf50";
+
+setTimeout(()=>{
+btn.innerText = "Add";
+btn.style.background = "#ff5722";
+},1000);
+
+}
+
+// GO TO CART
+function goToCartPage(){
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+if(cart.length === 0){
+alert("Cart empty ga undi bro! Edaina add chesi order chey.");
+return;
+}
+
+window.location.href = "cart.html";
+
+}
+
+// ⭐ NEW FUNCTION (Order Tracking Page)
+function goToOrders(){
+
+window.location.href = "order-history.html";
+
+}
+
+// Category filter
+function filterItems(category){
+
+let items=document.getElementsByClassName("menu-item");
+const selectedRestaurant = localStorage.getItem("selectedRestaurant");
+const allowedItems = selectedRestaurant ? restaurantMenus[selectedRestaurant] : null;
+
+for(let i=0;i<items.length;i++){
+    const itemName = items[i].getElementsByTagName("h3")[0].innerText;
+    const normalizedItem = normalizeItemName(itemName);
+    const categoryMatch = (category==="all"||items[i].classList.contains(category));
+    const restaurantMatch = !allowedItems || allowedItems.some(allowedItem => {
+        const normalizedAllowed = normalizeItemName(allowedItem);
+        return normalizedItem.includes(normalizedAllowed);
+    });
+
+    items[i].style.display = (categoryMatch && restaurantMatch) ? "block" : "none";
+}
+
+}
+
+// Search
+function searchItems(){
+
+let input=document.getElementById("searchInput").value;
+let items=document.getElementsByClassName("menu-item");
+const selectedRestaurant = localStorage.getItem("selectedRestaurant");
+const allowedItems = selectedRestaurant ? restaurantMenus[selectedRestaurant] : null;
+
+for(let i=0;i<items.length;i++){
+
+let name=items[i].getElementsByTagName("h3")[0].innerText;
+const normalizedName = normalizeItemName(name);
+const normalizedInput = normalizeItemName(input);
+const searchMatch = normalizedName.includes(normalizedInput);
+const restaurantMatch = !allowedItems || allowedItems.some(allowedItem => {
+    const normalizedAllowed = normalizeItemName(allowedItem);
+    return normalizedName.includes(normalizedAllowed);
+});
+
+items[i].style.display = (searchMatch && restaurantMatch) ? "block" : "none";
+
+}
+
+}
+
+function logout(){
+
+localStorage.clear();
+
+window.location.href="login.html";
+
+}
+
+</script>
+</body>
+</html>

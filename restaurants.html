@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Select Restaurant - SmartBite</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: url("https://images.unsplash.com/photo-1504674900247-0877df9cc836") center/cover no-repeat fixed; color: white; text-align: center; }
+        
+        .overlay { background: rgba(0,0,0,0.75); min-height: 100vh; padding: 20px; }
+        
+        /* Header Styling */
+        header { display: flex; justify-content: space-between; align-items: center; max-width: 1000px; margin: 0 auto 30px; padding: 15px; background: rgba(255,255,255,0.1); border-radius: 12px; backdrop-filter: blur(5px); }
+        .user-greet { font-weight: bold; color: #2ecc71; }
+        .logout-link { color: #ff4757; text-decoration: none; font-size: 14px; border: 1px solid #ff4757; padding: 5px 10px; border-radius: 5px; transition: 0.3s; }
+        .logout-link:hover { background: #ff4757; color: white; }
+
+        .res-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            max-width: 1000px;
+            margin: 30px auto;
+        }
+
+        .res-card {
+            position: relative;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: left; /* Better alignment */
+        }
+
+        .res-card:hover { transform: translateY(-10px); background: rgba(255, 255, 255, 0.2); border-color: #f39c12; box-shadow: 0 10px 20px rgba(0,0,0,0.4); }
+        .res-card img { width: 100%; height: 160px; border-radius: 10px; object-fit: cover; }
+
+        .delete-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,255,255,0.5);
+            color: #ff6b6b;
+            padding: 6px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .res-card:hover .delete-btn { opacity: 1; }
+        
+        h3 { margin: 15px 0 5px; color: #f39c12; font-size: 22px; }
+        .rating { color: #ffcc00; font-weight: bold; margin-bottom: 5px; font-size: 14px; }
+        .tags { font-size: 13px; color: #ccc; }
+
+        h1 { margin-top: 20px; font-size: 32px; }
+        .sub-text { color: #ddd; margin-bottom: 30px; }
+    </style>
+</head>
+<body>
+
+<div class="overlay">
+    <header>
+        <div class="user-greet">👋 Hi, <span id="userNameDisplay">Guest</span>!</div>
+        <div>
+            <button id="addRestaurantBtn" class="logout-link" style="margin-right: 10px; background: #2ecc71; border-color: #2ecc71; display: none;" onclick="showAddRestaurant()">+ Add Restaurant</button>
+            <a href="#" class="logout-link" onclick="logout()">Logout</a>
+        </div>
+    </header>
+
+    <h1>🍕 SmartBite Restaurants</h1>
+    <p class="sub-text">Nee favorite spot select chesko bro!</p>
+
+    <div class="res-container" id="resContainer">
+        <!-- Restaurants load here -->
+    </div>
+
+    <!-- Add Restaurant Modal -->
+    <div id="addRestaurantModal" style="display:none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); justify-content: center; align-items: center;">
+        <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 12px; max-width: 420px; width: 100%; backdrop-filter: blur(10px);">
+            <h2 style="color: #f39c12; margin-bottom: 15px;">Add New Restaurant</h2>
+            <input id="newResName" placeholder="Restaurant Name" style="width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 6px; border: none;" />
+            <input id="newResImage" placeholder="Image URL" style="width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 6px; border: none;" />
+            <input id="newResTags" placeholder="Tags (comma separated)" style="width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 6px; border: none;" />
+            <input id="newResRating" type="number" min="0" max="5" step="0.1" placeholder="Rating (0-5)" style="width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 6px; border: none;" />
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button onclick="hideAddRestaurant()" style="background: rgba(255,255,255,0.2); border: none; padding: 10px 15px; border-radius: 6px; color: white; cursor: pointer;">Cancel</button>
+                <button onclick="addRestaurant()" style="background: #2ecc71; border: none; padding: 10px 15px; border-radius: 6px; color: white; cursor: pointer;">Add</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const DEFAULT_RESTAURANTS = [
+        {
+            name: 'Spice Garden',
+            image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=500',
+            rating: 4.5,
+            tags: ['Biryani', 'North Indian', 'Tandoori']
+        },
+        {
+            name: 'Pizza Hub',
+            image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500',
+            rating: 4.2,
+            tags: ['Italian', 'Pizzas', 'Burgers']
+        },
+        {
+            name: 'The Baker',
+            image: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=500',
+            rating: 4.8,
+            tags: ['Cakes', 'Shakes', 'Pastries']
+        }
+    ];
+
+    function getStoredRestaurants() {
+        try {
+            const stored = localStorage.getItem('restaurants');
+            if (!stored) return DEFAULT_RESTAURANTS.slice();
+            const parsed = JSON.parse(stored);
+            if (!Array.isArray(parsed)) throw new Error('Invalid format');
+            return parsed;
+        } catch (err) {
+            console.warn('Failed to parse stored restaurants, falling back to defaults.', err);
+            return DEFAULT_RESTAURANTS.slice();
+        }
+    }
+
+    function saveRestaurants(list) {
+        localStorage.setItem('restaurants', JSON.stringify(list));
+    }
+
+    function renderRestaurants() {
+        const container = document.getElementById('resContainer');
+        const restaurants = getStoredRestaurants();
+        const isSuperAdmin = localStorage.getItem('role') === 'super_admin';
+
+        if (!restaurants.length) {
+            container.innerHTML = '<h3 style="text-align:center; color:#888; padding: 40px;">No restaurants available. Ask admin to add one.</h3>';
+            return;
+        }
+
+        container.innerHTML = restaurants.map(res => {
+            const ratingDisplay = res.rating ? `⭐ ${res.rating.toFixed(1)} | 30 mins` : '';
+            const tags = (res.tags || []).join(' • ');
+            const escapedName = res.name.replace(/'/g, "\\'");
+
+            return `
+                <div class="res-card" onclick="selectRes('${escapedName}')">
+                    ${isSuperAdmin ? `<button class="delete-btn" onclick="event.stopPropagation(); deleteRestaurant('${escapedName}')">Delete</button>` : ''}
+                    <img src="${res.image || ''}" onerror="this.src='https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=500'" />
+                    <h3>${res.name}</h3>
+                    <div class="rating">${ratingDisplay}</div>
+                    <div class="tags">${tags}</div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function showAddRestaurant() {
+        document.getElementById('addRestaurantModal').style.display = 'flex';
+        document.getElementById('newResName').focus();
+    }
+
+    function hideAddRestaurant() {
+        document.getElementById('addRestaurantModal').style.display = 'none';
+        document.getElementById('newResName').value = '';
+        document.getElementById('newResImage').value = '';
+        document.getElementById('newResTags').value = '';
+        document.getElementById('newResRating').value = '';
+    }
+
+    function addRestaurant() {
+        const name = document.getElementById('newResName').value.trim();
+        const image = document.getElementById('newResImage').value.trim();
+        const tags = document.getElementById('newResTags').value.trim().split(',').map(t => t.trim()).filter(Boolean);
+        const ratingRaw = document.getElementById('newResRating').value;
+        const rating = ratingRaw ? parseFloat(ratingRaw) : 0;
+
+        if (!name) {
+            alert('Please enter a restaurant name.');
+            return;
+        }
+
+        const restaurants = getStoredRestaurants();
+        const exists = restaurants.some(r => r.name.toLowerCase() === name.toLowerCase());
+        if (exists) {
+            alert('A restaurant with that name already exists.');
+            return;
+        }
+
+        restaurants.push({ name, image, rating, tags });
+        saveRestaurants(restaurants);
+        hideAddRestaurant();
+        renderRestaurants();
+        alert('Restaurant added successfully!');
+    }
+
+    function deleteRestaurant(name) {
+        if (!confirm(`Delete restaurant "${name}"? This cannot be undone.`)) return;
+
+        const restaurants = getStoredRestaurants().filter(r => r.name !== name);
+        saveRestaurants(restaurants);
+        renderRestaurants();
+        alert('Restaurant deleted successfully');
+    }
+
+    // 1. Security & User Display
+    window.onload = function() {
+        if (localStorage.getItem('loggedIn') !== 'true') {
+            alert('Mundhu login avvu bro!');
+            window.location.href = 'login.html';
+            return;
+        }
+
+        const user = localStorage.getItem('username');
+        if (user) {
+            document.getElementById('userNameDisplay').innerText = user;
+        }
+
+        const role = localStorage.getItem('role');
+        if (role === 'super_admin') {
+            document.getElementById('addRestaurantBtn').style.display = 'inline-block';
+        }
+
+        renderRestaurants();
+    };
+
+    // 2. Selection Logic
+    function selectRes(name) {
+        localStorage.setItem('selectedRestaurant', name);
+        window.location.href = 'menu.html';
+    }
+
+    // 3. Logout Logic
+    function logout() {
+        localStorage.clear(); // Motham clean chesi padesthundi
+        window.location.href = 'login.html';
+    }
+</script>
+
+</body>
+</html>

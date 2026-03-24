@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Super Admin - Order Management</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:Arial, sans-serif; }
+        body { height:100vh; background: #121212; color: white; }
+        .overlay { padding: 40px; display: flex; flex-direction: column; align-items: center; }
+        .container { width: 100%; max-width: 900px; background: rgba(255,255,255,0.05); padding: 30px; border-radius: 15px; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+        
+        .header-box { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border-bottom: 2px solid #2ecc71; padding-bottom: 15px; }
+        .logout-btn { padding: 8px 15px; background: #e74c3c; border: none; border-radius: 5px; color: white; cursor: pointer; font-weight: bold; }
+        .clear-btn { padding: 8px 15px; background: #f39c12; border: none; border-radius: 5px; color: white; cursor: pointer; font-weight: bold; }
+
+        .order-card { background: rgba(255,255,255,0.1); margin-bottom: 20px; padding: 20px; border-radius: 10px; border-left: 6px solid #2ecc71; position: relative; }
+        .order-id { color: #2ecc71; font-weight: bold; font-size: 18px; }
+        .cust-info { margin: 10px 0; font-size: 14px; color: #ccc; }
+        .status-select { position: absolute; top: 20px; right: 20px; padding: 5px; background: #333; color: white; border-radius: 5px; }
+        
+        table { width: 100%; margin-top: 10px; border-collapse: collapse; }
+        th, td { text-align: left; padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .total-row { font-weight: bold; color: #2ecc71; font-size: 18px; margin-top: 10px; text-align: right; }
+    </style>
+</head>
+<body>
+
+<div class="overlay">
+    <div class="container">
+        <div class="header-box">
+            <h1>👑 System Admin Panel</h1>
+            <div>
+                <button class="clear-btn" onclick="clearHistory()">🧹 Clear All</button>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div id="adminOrders">
+            </div>
+    </div>
+</div>
+
+<script>
+    // 1. Security Check
+    if (localStorage.getItem("role") !== "super_admin") {
+        alert("Access Denied!");
+        window.location.href = "login.html";
+    }
+
+    function loadOrders() {
+        // orderSummary.html lo save chesina data ni teeskuntunnam
+        let orders = JSON.parse(localStorage.getItem("orderHistory")) || [];
+        let container = document.getElementById("adminOrders");
+        container.innerHTML = "";
+
+        if (orders.length === 0) {
+            container.innerHTML = "<h3 style='text-align:center; color:#888;'>No orders received yet, bro!</h3>";
+            return;
+        }
+
+        // Kotha orders paina kanipinchadaniki reverse chesthunnam
+        orders.slice().reverse().forEach((order, index) => {
+            let actualIndex = orders.length - 1 - index; // Correct index for status update
+            
+            let div = document.createElement("div");
+            div.className = "order-card";
+            div.innerHTML = `
+                <div class="order-id">Order #${actualIndex + 1}</div>
+                <select class="status-select" onchange="updateStatus(${actualIndex}, this.value)">
+                    <option value="Pending" ${order.status === 'Pending' ? 'selected' : ''}>⏳ Pending</option>
+                    <option value="Preparing" ${order.status === 'Preparing' ? 'selected' : ''}>👨‍🍳 Preparing</option>
+                    <option value="Out for Delivery" ${order.status === 'Out for Delivery' ? 'selected' : ''}>🛵 Out for Delivery</option>
+                    <option value="Delivered" ${order.status === 'Delivered' ? 'selected' : ''}>✅ Delivered</option>
+                </select>
+                
+                <div class="cust-info">
+                    <p><strong>Customer:</strong> ${order.customerName}</p>
+                    <p><strong>Phone:</strong> ${order.customerPhone}</p>
+                    <p><strong>Address:</strong> ${order.customerAddr}</p>
+                    <p><strong>Date:</strong> ${order.dateOrdered}</p>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr><th>Item</th><th>Qty</th><th>Price</th></tr>
+                    </thead>
+                    <tbody>
+                        ${order.items.map(item => `
+                            <tr>
+                                <td>${item.name}</td>
+                                <td>${item.qty}</td>
+                                <td>₹${item.price * item.qty}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+                <div class="total-row">Total Amount: ₹${order.total}</div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function updateStatus(idx, status) {
+        let orders = JSON.parse(localStorage.getItem("orderHistory")) || [];
+        orders[idx].status = status;
+        localStorage.setItem("orderHistory", JSON.stringify(orders));
+        alert("Status updated to: " + status);
+    }
+
+    function clearHistory() {
+        if(confirm("Motham orders history delete cheyala?")) {
+            localStorage.removeItem("orderHistory");
+            loadOrders();
+        }
+    }
+
+    function logout() {
+        localStorage.removeItem("loggedIn");
+        localStorage.removeItem("role");
+        window.location.href = "login.html";
+    }
+
+    // Auto-refresh every 5 seconds for live orders
+    setInterval(loadOrders, 5000);
+    loadOrders();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Order Confirm</title>
+  <style>
+    body{
+      font-family:Arial;
+      background:#f4f4f4;
+      text-align:center;
+      padding-top:40px;
+    }
+    .box{
+      background:white;
+      width:360px;
+      margin:auto;
+      padding:20px;
+      border-radius:12px;
+    }
+    button{
+      background:green;
+      color:white;
+      border:none;
+      padding:10px 15px;
+      margin-top:15px;
+      cursor:pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="box">
+  <h2>📦 Confirming Your Order...</h2>
+  <p>Please wait...</p>
+</div>
+
+<script>
+
+// =============================
+// GET ALL DATA FROM LOCAL STORAGE
+// =============================
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let schedule = JSON.parse(localStorage.getItem("orderSchedule"));
+let addressData = JSON.parse(localStorage.getItem("addressDetails"));
+let payment = localStorage.getItem("paymentMethod");
+
+// =============================
+// SAVE CUSTOMER DETAILS
+// =============================
+
+if(addressData){
+  localStorage.setItem("custName", addressData.name);
+  localStorage.setItem("custPhone", addressData.phone);
+  localStorage.setItem("custAddress", addressData.address);
+}
+
+// =============================
+// SAVE ORDER TO HISTORY
+// =============================
+
+if(cart.length > 0){
+
+  let orderHistory = JSON.parse(localStorage.getItem("orderHistory")) || [];
+
+  let order = {
+    items: cart,
+    total: cart.reduce((sum, item) => sum + item.price * item.qty, 0),
+    restaurant: localStorage.getItem("selectedRestaurant") || "Unknown Restaurant",
+    payment: payment || "Not Selected",
+    schedule: schedule || { date:"Not Scheduled", time:"Not Scheduled" },
+    customer: addressData || {},
+    dateOrdered: new Date().toLocaleString()
+  };
+
+  orderHistory.push(order);
+  localStorage.setItem("orderHistory", JSON.stringify(orderHistory));
+
+  // also send to server if backend is available
+  fetch('http://localhost:5000/api/orders', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(order)
+  }).then(resp => resp.json())
+    .then(data => console.log('Server order response', data))
+    .catch(err => console.warn('Could not send order to server:', err));
+}
+
+// =============================
+// CLEANUP AFTER ORDER
+// =============================
+
+localStorage.removeItem("cart");
+localStorage.removeItem("orderSchedule");
+localStorage.removeItem("paymentMethod");
+
+// =============================
+// GO TO SUCCESS PAGE
+// =============================
+
+setTimeout(()=>{
+  window.location.href = "success.html";
+}, 1200);
+
+</script>
+
+</body>
+</html>

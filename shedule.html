@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Schedule Order</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+      background: url("images/menu-bg.jpg") center/cover no-repeat;
+      min-height: 100vh;
+    }
+
+    .overlay {
+      background: rgba(0,0,0,0.6);
+      min-height: 100vh;
+      color: white;
+      text-align: center;
+      padding-top: 40px;
+    }
+
+    .box {
+      background: white;
+      color: black;
+      max-width: 350px;
+      margin: auto;
+      padding: 20px;
+      border-radius: 12px;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+    }
+
+    button {
+      background: green;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+<div class="overlay">
+
+  <h2>📅 Schedule Your Order</h2>
+
+  <div class="box">
+    <input type="text" id="name" placeholder="Your Name">
+    <input type="date" id="date">
+    <input type="time" id="time">
+    
+    <select id="payment">
+      <option value="">Select Payment</option>
+      <option>Cash on Delivery</option>
+      <option>UPI</option>
+      <option>Card</option>
+    </select>
+
+    <button onclick="placeOrder()">Confirm Order</button>
+  </div>
+
+</div>
+
+<script>
+function placeOrder(){
+  let name = document.getElementById("name").value;
+  let date = document.getElementById("date").value;
+  let time = document.getElementById("time").value;
+  let payment = document.getElementById("payment").value;
+
+  if(name==="" || date==="" || time==="" || payment===""){
+    alert("Please fill all details");
+    return;
+  }
+
+  localStorage.setItem("orderDetails", JSON.stringify({
+    name, date, time, payment
+  }));
+
+  alert("Order Scheduled Successfully 🎉");
+  location.href = "confirm.html";
+}
+</script>
+
+</body>
+</html>

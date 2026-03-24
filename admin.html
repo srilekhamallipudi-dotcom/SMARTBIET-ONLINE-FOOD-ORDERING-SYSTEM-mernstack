@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Super Admin - Order Management</title>
+    <style>   
+        * { margin:0; padding:0; box-sizing:border-box; font-family:Arial, sans-serif; }
+        body { min-height:100vh; background: #121212; color: white; padding-bottom: 50px; }
+        .overlay { padding: 40px; display: flex; flex-direction: column; align-items: center; }
+        .container { width: 100%; max-width: 900px; background: rgba(255,255,255,0.05); padding: 30px; border-radius: 15px; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+        
+        .header-box { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border-bottom: 2px solid #2ecc71; padding-bottom: 15px; }
+        .logout-btn { padding: 8px 15px; background: #e74c3c; border: none; border-radius: 5px; color: white; cursor: pointer; font-weight: bold; }
+        .clear-btn { padding: 8px 15px; background: #f39c12; border: none; border-radius: 5px; color: white; cursor: pointer; font-weight: bold; }
+
+        .order-card { background: rgba(255,255,255,0.08); margin-bottom: 20px; padding: 20px; border-radius: 10px; border-left: 6px solid #2ecc71; }
+        .order-id { color: #2ecc71; font-weight: bold; font-size: 18px; margin-bottom: 10px; }
+        .cust-info { margin: 10px 0; font-size: 14px; color: #ccc; line-height: 1.6; }
+        .status-btn { margin-top:10px; padding: 6px 12px; background: #3498db; border:none; border-radius:5px; color:white; cursor:pointer; }
+        .status-btn.delivered { background:#2ecc71; }
+
+        table { width: 100%; margin-top: 15px; border-collapse: collapse; }
+        th, td { text-align: left; padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); color:white; }
+        .total-row { font-weight: bold; color: #2ecc71; font-size: 18px; margin-top: 15px; text-align: right; }
+    </style>
+</head>
+<body>
+
+<div class="overlay">
+    <div class="container">
+        <div class="header-box">
+            <h1>👑 System Admin Panel</h1>
+            <div>
+                <button class="clear-btn" onclick="window.location.href='restaurants.html'">Manage Restaurants</button>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+        <div id="adminOrders">Loading orders...</div>
+    </div>
+</div>
+
+<script>
+    // Security: Check if admin is logged in
+    if (localStorage.getItem("role") !== "super_admin") {
+        alert("Access Denied! Redirecting...");
+        window.location.href = "login.html";
+    }
+
+    async function loadOrders() {
+        try {
+            const response = await fetch("http://localhost:5000/api/orders");
+            const orders = await response.json();
+            
+            let container = document.getElementById("adminOrders");
+            
+            if (!orders || orders.length === 0) {
+                container.innerHTML = "<h3 style='text-align:center; color:#888; padding: 40px;'>No orders received yet!</h3>";
+                return;
+            }
+
+            container.innerHTML = "";
+
+            orders.forEach((order) => {
+                let div = document.createElement("div");
+                div.className = "order-card";
+                
+                // Build items table rows
+                let itemsRows = order.items.map(item => `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td>${item.qty}</td>
+                        <td>₹${item.price * item.qty}</td>
+                    </tr>
+                `).join('');
+
+                div.innerHTML = `
+                    <div class="order-id">Order ID: ${order._id}</div>
+                    <div class="cust-info">
+                        <p><strong>Customer:</strong> ${order.customer?.name || 'Unknown'}</p>
+                        <p><strong>Phone:</strong> ${order.customer?.phone || '-'}</p>
+                        <p><strong>Address:</strong> ${order.customer?.address || '-'}</p>
+                        <p><strong>Date:</strong> ${new Date(order.createdAt).toLocaleString()}</p>
+                        <p><strong>Payment:</strong> ${order.payment}</p>
+                        <p><strong>Status:</strong> <span id="status-${order._id}">${order.status}</span></p>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Qty</th>
+                                <th>Price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${itemsRows}
+                        </tbody>
+                    </table>
+                    <div class="total-row">Total Paid: ₹${order.total}</div>
+                    ${order.status === "Pending" ? `<button class="status-btn" onclick="markDelivered('${order._id}')">Mark as Delivered</button>` : `<button class="status-btn delivered" disabled>Delivered</button>`}
+                `;
+                container.appendChild(div);
+            });
+
+        } catch (error) {
+            console.error("Error fetching orders:", error);
+            document.getElementById("adminOrders").innerHTML = "<h3>Error connecting to server!</h3>";
+        }
+    }
+
+    async function markDelivered(orderId) {
+        try {
+            const response = await fetch(`http://localhost:5000/api/orders/${orderId}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: 'Delivered' })
+            });
+
+            if (response.ok) {
+                document.getElementById(`status-${orderId}`).innerText = "Delivered";
+                alert("Order marked as delivered!");
+                loadOrders(); // refresh
+            } else {
+                alert("Failed to update status");
+            }
+        } catch (err) {
+            console.error(err);
+            alert("Error updating order status");
+        }
+    }
+
+    function logout() {
+        localStorage.removeItem("role");
+        window.location.href = "login.html";
+    }
+
+    // Refresh orders every 3 seconds
+    setInterval(loadOrders, 3000);
+    loadOrders();
+</script>
+</body>
+</html>

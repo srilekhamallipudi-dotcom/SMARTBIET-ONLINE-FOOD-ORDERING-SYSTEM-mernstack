@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register - SmartBite</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            background-image: url('https://images.unsplash.com/photo-1504674900247-0877df9cc836');
+            background-size: cover;
+            background-position: center;
+            font-family: Arial, sans-serif;
+        }
+
+        .overlay {
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card {
+            padding: 30px;
+            border-radius: 12px;
+            width: 300px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 12px;
+            border-radius: 6px;
+            border: none;
+            outline: none;
+            background: white;
+            color: black;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            background: #28a745;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1e7e34;
+        }
+
+        a {
+            color: #00d4ff;
+        }
+    </style>
+</head>
+<body>
+
+<div class="overlay">
+    <div class="card">
+        <h2>📝 SmartBite Register</h2>
+
+        <input id="regUser" placeholder="Username">
+        <input id="regPass" type="password" placeholder="Password">
+
+        <select id="regRole">
+            <option value="user">Customer</option>
+            <option value="restaurant_spice_garden">Spice Garden Restaurant Owner</option>
+            <option value="restaurant_pizza_hub">Pizza Hub Restaurant Owner</option>
+            <option value="restaurant_the_baker">The Baker Restaurant Owner</option>
+            <option value="super_admin">System Admin</option>
+        </select>
+
+        <button onclick="handleRegister()">Register</button>
+
+        <p>Already user? <a href="login.html">Login</a></p>
+    </div>
+</div>
+
+<script src="js/script.js"></script>
+</body>
+</html>

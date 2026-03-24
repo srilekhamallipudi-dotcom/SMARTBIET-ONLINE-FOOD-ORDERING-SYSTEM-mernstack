@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - SmartBite</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            background-image: url('https://images.unsplash.com/photo-1504674900247-0877df9cc836');
+            background-size: cover;
+            background-position: center;
+            font-family: Arial, sans-serif;
+        }
+
+        .overlay {
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card {
+            padding: 30px;
+            border-radius: 12px;
+            width: 300px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 12px;
+            border-radius: 6px;
+            border: none;
+            outline: none;
+            background: white;
+            color: black;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 15px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            background: #28a745;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #1e7e34;
+        }
+
+        a {
+            color: #00d4ff;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="overlay">
+    <div class="card">
+        <h2>🍔 SmartBite Login</h2>
+
+        <input id="loginUser" placeholder="Username">
+        <input id="loginPass" type="password" placeholder="Password">
+
+        <select id="loginRole">
+            <option value="user">Customer</option>
+            <option value="restaurant_spice_garden">Spice Garden Restaurant</option>
+            <option value="restaurant_pizza_hub">Pizza Hub Restaurant</option>
+            <option value="restaurant_the_baker">The Baker Restaurant</option>
+            <option value="super_admin">System Admin</option>
+        </select>
+
+        <button onclick="handleLogin()">Login</button>
+
+        <p>New user? <a href="register.html">Register</a></p>
+    </div>
+</div>
+
+<script>
+    async function handleLogin() {
+        const user = document.getElementById("loginUser").value.trim();
+        const pass = document.getElementById("loginPass").value.trim();
+        const role = document.getElementById("loginRole").value;
+
+        if (user === "" || pass === "") {
+            alert("Please enter both username and password!");
+            return;
+        }
+
+        try {
+            const response = await fetch('http://localhost:5000/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: user, password: pass, role })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                // Validate: If restaurant role selected, but login returned non-restaurant role
+                if (role && role.startsWith("restaurant_") && (!data.role || !data.role.startsWith("restaurant_"))) {
+                    alert("Invalid credentials! Please use a restaurant owner account.");
+                    return;
+                }
+
+                // Validate: If customer role selected, but login returned restaurant/admin role
+                if (role === "user" && data.role && (data.role.startsWith("restaurant_") || data.role === "super_admin")) {
+                    alert("Invalid credentials! Please use a customer account.");
+                    return;
+                }
+
+                // Store login info
+                localStorage.setItem("loggedIn", "true");
+                localStorage.setItem("username", user);
+                localStorage.setItem("role", data.role);
+
+                // Ensure restaurant name is always saved for restaurant logins
+                let storedRestaurant = data.restaurant;
+                if (!storedRestaurant && data.role && data.role.startsWith("restaurant_")) {
+                    storedRestaurant = data.role.replace("restaurant_", "").replace(/_/g, " ");
+                }
+
+                if (storedRestaurant) {
+                    localStorage.setItem("restaurant", storedRestaurant);
+                }
+
+                // Role-based redirection
+                if (data.role === "super_admin") {
+                    alert("Welcome Admin! Accessing Control Panel...");
+                    window.location.href = "admin.html";
+                } else if (data.role && data.role.startsWith("restaurant_")) {
+                    const restaurantName = storedRestaurant || data.role.replace("restaurant_", "").replace(/_/g, " ");
+                    alert(`Welcome ${restaurantName} Owner!`);
+                    window.location.href = "restaurant-dashboard.html";
+                } else {
+                    alert("Login Successful! Let's eat.");
+                    window.location.href = "restaurants.html";
+                }
+            } else {
+                alert(data.message || "Invalid credentials!");
+            }
+        } catch (error) {
+            console.error("Login error:", error);
+            alert("Server connection failed. Make sure the backend server is running on port 5000.");
+        }
+    }
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+

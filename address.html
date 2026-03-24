@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Address - SmartBite</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        
+        body { 
+            height:100vh; 
+            background: url("images/menu-bg.jpg") center/cover no-repeat fixed; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center;
+        }
+
+        .overlay { 
+            background: rgba(0,0,0,0.65); 
+            width: 100%;
+            height: 100vh; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            padding: 20px; 
+        }
+
+        .card { 
+            padding: 30px; 
+            border-radius: 20px; 
+            width: 100%; 
+            max-width: 500px; 
+            background: rgba(255, 255, 255, 0.1); 
+            backdrop-filter: blur(15px); 
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2); 
+            color: white; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        h2 { margin-bottom: 20px; text-align: center; font-size: 24px; color: #fff; }
+
+        .form-grid { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 12px; 
+        }
+
+        .full { grid-column: span 2; }
+
+        input, textarea { 
+            width: 100%; 
+            padding: 12px; 
+            border-radius: 8px; 
+            border: 1px solid rgba(255, 255, 255, 0.3); 
+            background: rgba(255, 255, 255, 0.1); 
+            color: white; 
+            outline: none; 
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #28a745;
+        }
+
+        input::placeholder { color: rgba(255, 255, 255, 0.7); }
+
+        .submit-btn { 
+            margin-top: 25px; 
+            padding: 14px; 
+            border: none; 
+            border-radius: 8px; 
+            background: #28a745; 
+            color: white; 
+            font-weight: bold; 
+            width: 100%; 
+            cursor: pointer; 
+            font-size: 16px; 
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .submit-btn:hover { 
+            background: #218838; 
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+        }
+    </style>
+</head>
+<body>
+<div class="overlay">
+    <div class="card">
+        <h2>📍 Delivery Address</h2>
+        <div class="form-grid">
+            <input type="text" id="name" class="full" placeholder="Full Name">
+            <input type="text" id="phone" class="full" placeholder="Mobile Number">
+            <input type="text" id="house" placeholder="House No / Flat">
+            <input type="text" id="street" placeholder="Street / Colony">
+            <input type="text" id="village" placeholder="Village / Area">
+            <input type="text" id="mandal" placeholder="Mandal">
+            <input type="text" id="city" placeholder="City">
+            <input type="text" id="state" placeholder="State">
+            <input type="text" id="pincode" placeholder="Pincode">
+            <input type="text" id="landmark" placeholder="Landmark (Optional)">
+            <textarea id="extra" class="full" rows="2" placeholder="Extra Directions (Optional)"></textarea>
+        </div>
+        <button id="mainBtn" class="submit-btn" onclick="saveAddress()">Proceed to Payment 💳</button>
+    </div>
+</div>
+
+<script>
+    // Page load avvagane button text update chesthunnam (Optional but good for UI)
+    window.onload = function() {
+        let scheduleData = JSON.parse(localStorage.getItem("orderSchedule"));
+        if(scheduleData && scheduleData.payment === "Cash on Delivery") {
+            document.getElementById("mainBtn").innerText = "Confirm Order (COD) ✅";
+        }
+    };
+
+    function saveAddress(){
+        // Input details collect chesthunnam
+        let data = {
+            name: document.getElementById("name").value.trim(),
+            phone: document.getElementById("phone").value.trim(),
+            house: document.getElementById("house").value.trim(),
+            street: document.getElementById("street").value.trim(),
+            village: document.getElementById("village").value.trim(),
+            mandal: document.getElementById("mandal").value.trim(),
+            city: document.getElementById("city").value.trim(),
+            state: document.getElementById("state").value.trim(),
+            pincode: document.getElementById("pincode").value.trim()
+        };
+
+        // Basic Validation
+        if (!data.name || !data.phone || !data.house || !data.pincode) {
+            alert("Please fill the mandatory fields!");
+            return;
+        }
+
+        if (data.phone.length !== 10) {
+            alert("Enter a valid 10-digit mobile number.");
+            return;
+        }
+
+        // Address Format
+        let fullAddress = `${data.house}, ${data.street}, ${data.village}, ${data.mandal}, ${data.city}, ${data.state} - ${data.pincode}`;
+        
+        // Data Save
+        localStorage.setItem("custName", data.name);
+        localStorage.setItem("custPhone", data.phone);
+        localStorage.setItem("custAddress", fullAddress);
+
+        // CHECKING FOR COD (Cash on Delivery)
+        let scheduleData = JSON.parse(localStorage.getItem("orderSchedule"));
+        
+        if(scheduleData && scheduleData.payment === "Cash on Delivery") {
+            alert("Order Confirmed with Cash on Delivery!");
+            window.location.href = "orderSummary.html"; // Payment skip chesthunnam
+        } else {
+            // UPI or Card ayithe Payment page ki vellali
+            window.location.href = "payment.html";
+        }
+    }
+</script>
+</body>
+</html>

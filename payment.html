@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Payment - SmartBite</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:Arial; }
+        body { height:100vh; background:url("images/menu-bg.jpg") center/cover no-repeat fixed; }
+        .overlay { background:rgba(0,0,0,0.7); height:100vh; display:flex; justify-content:center; align-items:center; }
+        .payment-box { width:380px; padding:30px; border-radius:20px; background:rgba(255,255,255,0.1); backdrop-filter:blur(15px); border:1px solid rgba(255,255,255,0.2); color:white; text-align:center; }
+        
+        input[type="text"], input[type="password"] { 
+            width:100%; padding:12px; margin:8px 0; border-radius:8px; 
+            border:1px solid rgba(255,255,255,0.3); background:rgba(255,255,255,0.2); 
+            color:white; outline:none; 
+        }
+
+        button { width:100%; padding:12px; background:#28a745; color:white; border:none; border-radius:8px; font-weight:bold; margin-top:15px; cursor:pointer; font-size:16px; transition: 0.3s; }
+        button:hover { background: #218838; }
+
+        label { display:block; text-align:left; margin:10px 0; cursor:pointer; font-size: 14px; }
+        
+        .hidden { display: none; }
+        .row { display: flex; gap: 10px; }
+    </style>
+</head>
+<body>
+<div class="overlay">
+    <div class="payment-box">
+        <h2>💳 Payment</h2>
+        
+        <div style="margin: 20px 0;">
+            <label><input type="radio" name="pay" value="upi" checked onclick="toggleFields()"> UPI Payment</label>
+            <label><input type="radio" name="pay" value="card" onclick="toggleFields()"> Card Payment</label>
+        </div>
+
+        <div id="upiSection">
+            <input type="text" id="upiId" placeholder="Enter UPI ID (e.g. user@okaxis)">
+        </div>
+
+        <div id="cardSection" class="hidden">
+            <input type="text" id="cardNumber" placeholder="Card Number (16 Digits)" maxlength="16">
+            <input type="text" id="cardHolder" placeholder="Card Holder Name">
+            <div class="row">
+                <input type="text" id="expiry" placeholder="MM/YY" style="flex:1;">
+                <input type="password" id="cvv" placeholder="CVV" style="flex:1;" maxlength="3">
+            </div>
+        </div>
+
+        <button onclick="payNow()">Confirm & Pay</button>
+        <p id="status" style="margin-top:10px; font-weight: bold; color: #2ecc71;"></p>
+    </div>
+</div>
+
+<script>
+    // Radio button click chesinappudu fields change avvadaniki
+    function toggleFields() {
+        let payType = document.querySelector('input[name="pay"]:checked').value;
+        if(payType === "upi") {
+            document.getElementById("upiSection").classList.remove("hidden");
+            document.getElementById("cardSection").classList.add("hidden");
+        } else {
+            document.getElementById("upiSection").classList.add("hidden");
+            document.getElementById("cardSection").classList.remove("hidden");
+        }
+    }
+
+    function payNow(){
+        let payType = document.querySelector('input[name="pay"]:checked').value;
+        let isValid = false;
+
+        if(payType === "upi") {
+            let upi = document.getElementById("upiId").value;
+            if(upi) isValid = true;
+        } else {
+            let cardNum = document.getElementById("cardNumber").value;
+            let holder = document.getElementById("cardHolder").value;
+            let exp = document.getElementById("expiry").value;
+            let cvv = document.getElementById("cvv").value;
+            if(cardNum && holder && exp && cvv) isValid = true;
+        }
+
+        if(!isValid) {
+            alert("Please fill all payment details!");
+            return;
+        }
+
+        document.getElementById("status").innerText = "Processing Payment...";
+        
+        setTimeout(() => {
+            alert("Payment Success! 🎉");
+            // Summary page ki veltunnam
+            window.location.href="orderSummary.html";
+        }, 1500);
+    }
+</script>
+</body>
+</html>
